@@ -1,0 +1,258 @@
+---
+title: "Análisis visual del dataset Penguins"
+
+---
+
+# Introducción
+
+En este reporte se analiza el dataset **Penguins**, con el objetivo de responder tres preguntas de visualización de datos. El análisis se enfoca en la distribución de la masa corporal según especie e isla, la relación entre especies e islas, y las diferencias entre sexos en una variable cuantitativa. En cada caso se justifica la elección del gráfico y se interpretan los patrones observados.
+
+# Carga de librerías y datos
+
+```{python}
+import pandas as pd
+import altair as alt
+
+url = "https://raw.githubusercontent.com/erickedu85/dataset/master/penguins.csv"
+df = pd.read_csv(url)
+
+df.head()
+```
+
+# Revisión inicial del dataset
+
+```{python}
+df.info()
+```
+
+```{python}
+df.columns.tolist()
+```
+
+```{python}
+df.isnull().sum()
+```
+
+# Limpieza de valores faltantes
+
+Para este análisis se usarán únicamente las columnas necesarias en cada pregunta, eliminando valores nulos cuando corresponda.
+
+```{python}
+df_clean = df.copy()
+```
+
+# Pregunta 1 – Distribución por grupo
+
+## Enunciado
+
+¿Cómo varía la masa corporal (`body_mass_g`) entre las diferentes especies y islas de los pingüinos?
+
+¿Qué tipo de gráfico usarías para comparar la distribución de una variable cuantitativa entre varios grupos definidos por dos variables categóricas?
+
+¿Cómo facilitarías la comparación entre subgrupos sin sobrecargar un solo gráfico?
+
+Implementa tu elección y analiza visualmente qué patrones se observan.
+
+## Justificación del gráfico
+
+Para comparar la distribución de las variables cuantitativas entre grupos definidos por dos variables categóricas en nuestro caso  (`species` e `island`), el gráfico más adecuado es el **boxplot**: que resume en una sola figura la mediana, rangos y valores atípicos, lo que permite comparar distribuciones en lugar de solo promedios.
+
+## Preparación de datos
+
+```{python}
+p1 = df_clean.dropna(subset=["body_mass_g", "species", "island"]).copy()
+p1.head()
+```
+
+## Visualización principal
+
+```{python}
+
+chart1 = alt.Chart(p1).mark_boxplot(size=40).encode(
+    x=alt.X("island:N", axis=None),
+    y=alt.Y("body_mass_g:Q", title="Masa corporal (g)"),
+    color=alt.Color("island:N", title="Isla"),
+).properties(
+    width=160, height=320,
+).facet(
+    column=alt.Column("species:N", header=alt.Header(title="Especie", titleOrient="bottom", labelOrient="bottom")),
+)
+ 
+chart1
+```
+
+## Resumen numérico
+
+```{python}
+p1.groupby(["island", "species"])["body_mass_g"].describe().round(2)
+```
+
+## Análisis, interpretación
+
+Para evitar sobrecargar un solo panel con todas las combinaciones especie–isla, se organizó el gráfico en **tres facetas por especie** y se codificó la isla mediante color. Esto mantiene cada panel limpio, elimina combinaciones vacías ya no todas las especies habitan todas las islas y hace inmediata la comparación entre islas dentro de cada especie.
+
+Del gráfico se observa que **la masa corporal varía principalmente por especie, no por isla**. Gentoo es considerablemente más pesada, con una mediana de 5 000 g frente a aprox. 3 700 g de Adelie y Chinstrap. Adelie, presente en las tres islas, muestra distribuciones casi idénticas entre ellas, lo que confirma que la ubicación geográfica tiene poco efecto en su masa. Chinstrap, exclusiva de Dream, se comporta de forma similar a Adelie aunque con mayor variabilidad en el extremo inferior, visible en el valor atípico cercano a 2 700 g.
+
+# Pregunta 2 – Ubicación de especies
+
+## Enunciado
+
+¿Qué especies de pingüinos se encuentran en cada isla? ¿Alguna especie está presente solo en una isla?
+
+¿Qué técnica visual te permitiría mostrar esta relación de forma compacta y clara?
+
+Aplica una visualización que permita identificar asociaciones entre categorías.
+
+Interpreta el resultado.
+
+## Justificación del gráfico
+
+Como aquí se desea estudiar la relación entre dos variables categóricas, `species` e `island`, una buena opción es un **heatmap** ya que esta técnica permite visualizar de manera compacta la asociación, ausencias o exclusividad de ciertas especies en determinadas islas a través de la intensidad del color, facilitando la identificación de patrones en la distribución de especies por isla.
+
+## Tabla de contingencia
+Realizar una tabla de contingencia para mostrar la frecuencia de cada especie en cada isla es un primer paso útil para entender la distribución de las especies. Esto se puede hacer con `pd.crosstab`:
+```{python}
+tabla_especies_isla = pd.crosstab(df_clean["island"], df_clean["species"])
+tabla_especies_isla
+```
+También es útil mostrar la proporción de cada especie dentro de cada isla para entender mejor la composición relativa:
+```{python}
+tabla_prop = pd.crosstab(df_clean["island"], df_clean["species"], normalize="index").round(3)
+tabla_prop
+```
+
+## Heatmap de frecuencias
+
+```{python}
+
+heatmap = alt.Chart(
+    tabla_especies_isla.stack().reset_index(name="count")
+).mark_rect().encode(
+    x=alt.X("species:N", title="Especie"),
+    y=alt.Y("island:N", title="Isla"),
+    color=alt.Color(
+        "count:Q",
+        title="Frecuencia",
+        scale=alt.Scale(scheme="blues")
+    ),
+    tooltip=[
+        alt.Tooltip("island:N", title="Isla"),
+        alt.Tooltip("species:N", title="Especie"),
+        alt.Tooltip("count:Q", title="Frecuencia")
+    ]
+)
+
+text = alt.Chart(
+    tabla_especies_isla.stack().reset_index(name="count")
+).mark_text(baseline="middle", fontSize=14).encode(
+    x="species:N",
+    y="island:N",
+    text="count:Q",
+    color=alt.condition(
+        alt.datum.count > 50,
+        alt.value("white"),
+        alt.value("black")
+    )
+)
+
+(heatmap + text).properties(
+    title="Frecuencia de especies por isla",
+    width=400,
+    height=200
+)
+
+```
+
+## Análisis e interpretación
+
+Para representar la relación entre especies e islas, se utilizó un heatmap, ya que esta técnica permite visualizar de manera compacta la asociación entre dos variables categóricas.
+A partir de esta visualización se puede examinar si alguna especie aparece solo en una isla. Si una especie presenta frecuencia distinta de cero en una sola fila y cero en las demás, eso indica exclusividad geográfica en el set de datos. Este tipo de patrón es difícil de notar tan rápido en una tabla como en las de arriba, pero se vuelve muy evidente en un heatmap.
+
+Se observa que Adelie está presente en las tres islas, mientras que Chinstrap aparece únicamente en Dream y Gentoo únicamente en Biscoe. También se identifica que Torgersen contiene solo individuos de la especie Adelie. En conjunto, el gráfico muestra una asociación clara entre especie e isla, y permite concluir que sí existen especies presentes solo en una isla dentro de este dataset. Estos datos son corroborados por las tablas de contingencia, que muestran frecuencias y proporciones de cada especie en cada isla, confirmando la exclusividad de Chinstrap en Dream y Gentoo en Biscoe.
+
+# Pregunta 3 – Diferencias entre sexos
+
+## Enunciado
+
+¿Existen diferencias notables entre machos y hembras en alguna característica cuantitativa?
+
+Elige una variable cuantitativa adecuada, como `culmen_length_mm`, `culmen_depth_mm`, entre otras.
+
+Justifica el gráfico que usarías para comparar distribuciones entre dos categorías.
+
+## Elección de variable
+
+En este análisis se utilizará la variable **`culmen_length_mm`**. Esta variable es cuantitativa continua y resulta apropiada para comparar si existen diferencias entre machos y hembras ya que hace referencia a una característica física (longitud del pico) que podría variar entre sexos. Al ser una medida morfológica, es común que presente diferencias sexuales en muchas especies, lo que la convierte en una candidata ideal para este tipo de comparación.
+
+## Justificación del gráfico
+
+Para comparar distribuciones entre dos categorías, en este caso `sex`, el **boxplot** es una elección adecuada. Este gráfico permite contrastar medianas, rangos, dispersión general y posibles valores atípicos. Así, se compara la forma general de la distribución en cada grupo.
+
+## Preparación de datos
+
+```{python}
+p3 = df_clean.dropna(subset=["sex", "culmen_length_mm"]).copy()
+p3.head()
+```
+Verificar los valores únicos en la columna `sex` es importante para asegurarnos de que solo se comparan machos y hembras, excluyendo cualquier valor desconocido o no binario que pueda afectar la interpretación del gráfico.
+```{python}
+print(p3["sex"].unique())
+p3 = p3[p3["sex"].isin(["MALE", "FEMALE"])].copy()
+```
+
+## Visualización principal
+
+```{python}
+chart3 = alt.Chart(p3).mark_boxplot(size=60).encode(
+    x=alt.X(
+        "sex:N",
+        title="Sexo",
+        axis=alt.Axis(labelAngle=0)
+    ),
+    y=alt.Y(
+        "culmen_length_mm:Q",
+        title="Longitud del pico (mm)",
+        scale=alt.Scale(domain=[20, 70])
+    ),
+    color=alt.Color(
+        "sex:N",
+        scale=alt.Scale(
+            domain=["MALE", "FEMALE"],
+            range=["#4C72B0", "#DD8452"]  
+        ),
+        legend=None
+    )
+).properties(
+    width=350,
+    height=350,
+    title=alt.TitleParams(
+        "Comparación de longitud del pico entre sexos",
+        anchor="middle",
+        fontSize=16
+    )
+).configure_view(
+    strokeWidth=0  
+).configure_axis(
+    labelFontSize=12,
+    titleFontSize=13
+)
+
+chart3
+```
+
+## Resumen numérico 
+
+```{python}
+p3.groupby("sex")["culmen_length_mm"].describe().round(2)
+```
+
+## Análisis e interpretación
+
+Para analizar diferencias entre machos y hembras, se eligió la variable cuantitativa culmen_length_mm, ya que representa una característica morfológica (longitud del pico)continua adecuada para comparar ambos grupos.
+
+A partir de la visualización y del resumen numérico, se observa que los machos tienden a presentar una mayor longitud del pico que las hembras. La media de los machos es 45.85 mm, mientras que la de las hembras es 42.10 mm. De igual manera, la mediana también es superior en machos (46.8 mm) frente a hembras (42.8 mm). Aunque existe cierto solapamiento entre ambas distribuciones, la diferencia general es clara, por lo que sí se identifican diferencias notables entre sexos en esta característica. 
+
+# Conclusiones 
+
+En conjunto, las tres visualizaciones muestran cómo la elección del gráfico depende del tipo de variables involucradas y del objetivo analítico. Una selección correcta facilita la interpretación y mejora la comunicación de patrones dentro del dataset.
+

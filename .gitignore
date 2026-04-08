@@ -1,0 +1,11 @@
+# python
+.venv
+venv/
+#quarto
+_site/
+.quarto/
+/.quarto/
+*_files/
+
+*/.quarto_ipynb
+**/*.quarto_ipynb

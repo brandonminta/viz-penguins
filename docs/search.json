@@ -1,0 +1,191 @@
+[
+  {
+    "objectID": "viz.html",
+    "href": "viz.html",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "",
+    "text": "En este reporte se analiza el dataset Penguins, con el objetivo de responder tres preguntas de visualización de datos. El análisis se enfoca en la distribución de la masa corporal según especie e isla, la relación entre especies e islas, y las diferencias entre sexos en una variable cuantitativa. En cada caso se justifica la elección del gráfico y se interpretan los patrones observados."
+  },
+  {
+    "objectID": "viz.html#librerías-y-datos",
+    "href": "viz.html#librerías-y-datos",
+    "title": "Análisis visual",
+    "section": "",
+    "text": "import pandas as pd\nimport matplotlib.pyplot as plt\nimport seaborn as sns\nimport altair as alt\n\nurl = \"https://raw.githubusercontent.com/erickedu85/dataset/master/penguins.csv\"\ndf = pd.read_csv(url)\n\ndf.head()\n\n\n\n\n\n\n\n\nspecies\nisland\nculmen_length_mm\nculmen_depth_mm\nflipper_length_mm\nbody_mass_g\nsex\n\n\n\n\n0\nAdelie\nTorgersen\n39.1\n18.7\n181.0\n3750.0\nMALE\n\n\n1\nAdelie\nTorgersen\n39.5\n17.4\n186.0\n3800.0\nFEMALE\n\n\n2\nAdelie\nTorgersen\n40.3\n18.0\n195.0\n3250.0\nFEMALE\n\n\n3\nAdelie\nTorgersen\nNaN\nNaN\nNaN\nNaN\nNaN\n\n\n4\nAdelie\nTorgersen\n36.7\n19.3\n193.0\n3450.0\nFEMALE"
+  },
+  {
+    "objectID": "index.html",
+    "href": "index.html",
+    "title": "Inicio",
+    "section": "",
+    "text": "Análisis del dataset Penguins\nEste documento corresponde al Trabajo en Clase N.º 2, desarrollado por Brandon Minta y Alexis Garzón.\nEl objetivo del proyecto es explorar patrones en el conjunto de datos de pingüinos.\nEl análisis visual se presenta en la sección Análisis visual."
+  },
+  {
+    "objectID": "viz.html#enunciado",
+    "href": "viz.html#enunciado",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Enunciado",
+    "text": "Enunciado\n¿Cómo varía la masa corporal (body_mass_g) entre las diferentes especies y islas de los pingüinos?\n¿Qué tipo de gráfico usarías para comparar la distribución de una variable cuantitativa entre varios grupos definidos por dos variables categóricas?\n¿Cómo facilitarías la comparación entre subgrupos sin sobrecargar un solo gráfico?\nImplementa tu elección y analiza visualmente qué patrones se observan."
+  },
+  {
+    "objectID": "viz.html#justificación-del-gráfico",
+    "href": "viz.html#justificación-del-gráfico",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Justificación del gráfico",
+    "text": "Justificación del gráfico\nPara comparar la distribución de las variables cuantitativas entre grupos definidos por dos variables categóricas en nuestro caso (species e island), el gráfico más adecuado es el boxplot: que resume en una sola figura la mediana, rangos y valores atípicos, lo que permite comparar distribuciones en lugar de solo promedios."
+  },
+  {
+    "objectID": "viz.html#preparación-de-datos",
+    "href": "viz.html#preparación-de-datos",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Preparación de datos",
+    "text": "Preparación de datos\n\np1 = df_clean.dropna(subset=[\"body_mass_g\", \"species\", \"island\"]).copy()\np1.head()\n\n\n\n\n\n\n\n\nspecies\nisland\nculmen_length_mm\nculmen_depth_mm\nflipper_length_mm\nbody_mass_g\nsex\n\n\n\n\n0\nAdelie\nTorgersen\n39.1\n18.7\n181.0\n3750.0\nMALE\n\n\n1\nAdelie\nTorgersen\n39.5\n17.4\n186.0\n3800.0\nFEMALE\n\n\n2\nAdelie\nTorgersen\n40.3\n18.0\n195.0\n3250.0\nFEMALE\n\n\n4\nAdelie\nTorgersen\n36.7\n19.3\n193.0\n3450.0\nFEMALE\n\n\n5\nAdelie\nTorgersen\n39.3\n20.6\n190.0\n3650.0\nMALE"
+  },
+  {
+    "objectID": "viz.html#visualización-principal",
+    "href": "viz.html#visualización-principal",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Visualización principal",
+    "text": "Visualización principal\n\nchart1 = alt.Chart(p1).mark_boxplot(size=40).encode(\n    x=alt.X(\"island:N\", axis=None),\n    y=alt.Y(\"body_mass_g:Q\", title=\"Masa corporal (g)\"),\n    color=alt.Color(\"island:N\", title=\"Isla\"),\n).properties(\n    width=160, height=320,\n).facet(\n    column=alt.Column(\"species:N\", header=alt.Header(title=\"Especie\", titleOrient=\"bottom\", labelOrient=\"bottom\")),\n)\n \nchart1"
+  },
+  {
+    "objectID": "viz.html#resumen-numérico-de-apoyo",
+    "href": "viz.html#resumen-numérico-de-apoyo",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Resumen numérico de apoyo",
+    "text": "Resumen numérico de apoyo\n\np3.groupby(\"sex\")[\"culmen_length_mm\"].describe().round(2)\n\n\n\n\n\n\n\n\ncount\nmean\nstd\nmin\n25%\n50%\n75%\nmax\n\n\nsex\n\n\n\n\n\n\n\n\n\n\n\n\nFEMALE\n165.0\n42.10\n4.90\n32.1\n37.60\n42.8\n46.20\n58.0\n\n\nMALE\n168.0\n45.85\n5.37\n34.6\n40.98\n46.8\n50.32\n59.6"
+  },
+  {
+    "objectID": "viz.html#análisis-e-interpretación",
+    "href": "viz.html#análisis-e-interpretación",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Análisis e interpretación",
+    "text": "Análisis e interpretación\nPara representar la relación entre especies e islas, se utilizó un heatmap, ya que esta técnica permite visualizar de manera compacta la asociación entre dos variables categóricas. A partir de esta visualización se puede examinar si alguna especie aparece solo en una isla. Si una especie presenta frecuencia distinta de cero en una sola fila y cero en las demás, eso indica exclusividad geográfica en el set de datos. Este tipo de patrón es difícil de notar tan rápido en una tabla como en las de arriba, pero se vuelve muy evidente en un heatmap.\nSe observa que Adelie está presente en las tres islas, mientras que Chinstrap aparece únicamente en Dream y Gentoo únicamente en Biscoe. También se identifica que Torgersen contiene solo individuos de la especie Adelie. En conjunto, el gráfico muestra una asociación clara entre especie e isla, y permite concluir que sí existen especies presentes solo en una isla dentro de este dataset. Estos datos son corroborados por las tablas de contingencia, que muestran frecuencias y proporciones de cada especie en cada isla, confirmando la exclusividad de Chinstrap en Dream y Gentoo en Biscoe."
+  },
+  {
+    "objectID": "viz.html#enunciado-1",
+    "href": "viz.html#enunciado-1",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Enunciado",
+    "text": "Enunciado\n¿Qué especies de pingüinos se encuentran en cada isla? ¿Alguna especie está presente solo en una isla?\n¿Qué técnica visual te permitiría mostrar esta relación de forma compacta y clara?\nAplica una visualización que permita identificar asociaciones entre categorías.\nInterpreta el resultado."
+  },
+  {
+    "objectID": "viz.html#justificación-del-gráfico-1",
+    "href": "viz.html#justificación-del-gráfico-1",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Justificación del gráfico",
+    "text": "Justificación del gráfico\nComo aquí se desea estudiar la relación entre dos variables categóricas, species e island, una buena opción es un heatmap ya que esta técnica permite visualizar de manera compacta la asociación, ausencias o exclusividad de ciertas especies en determinadas islas a través de la intensidad del color, facilitando la identificación de patrones en la distribución de especies por isla."
+  },
+  {
+    "objectID": "viz.html#tabla-de-contingencia",
+    "href": "viz.html#tabla-de-contingencia",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Tabla de contingencia",
+    "text": "Tabla de contingencia\nRealizar una tabla de contingencia para mostrar la frecuencia de cada especie en cada isla es un primer paso útil para entender la distribución de las especies. Esto se puede hacer con pd.crosstab:\n\ntabla_especies_isla = pd.crosstab(df_clean[\"island\"], df_clean[\"species\"])\ntabla_especies_isla\n\n\n\n\n\n\n\nspecies\nAdelie\nChinstrap\nGentoo\n\n\nisland\n\n\n\n\n\n\n\nBiscoe\n44\n0\n124\n\n\nDream\n56\n68\n0\n\n\nTorgersen\n52\n0\n0\n\n\n\n\n\n\n\nTambién es útil mostrar la proporción de cada especie dentro de cada isla para entender mejor la composición relativa:\n\ntabla_prop = pd.crosstab(df_clean[\"island\"], df_clean[\"species\"], normalize=\"index\").round(3)\ntabla_prop\n\n\n\n\n\n\n\nspecies\nAdelie\nChinstrap\nGentoo\n\n\nisland\n\n\n\n\n\n\n\nBiscoe\n0.262\n0.000\n0.738\n\n\nDream\n0.452\n0.548\n0.000\n\n\nTorgersen\n1.000\n0.000\n0.000"
+  },
+  {
+    "objectID": "viz.html#heatmap-de-frecuencias",
+    "href": "viz.html#heatmap-de-frecuencias",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Heatmap de frecuencias",
+    "text": "Heatmap de frecuencias\n\nheatmap = alt.Chart(\n    tabla_especies_isla.stack().reset_index(name=\"count\")\n).mark_rect().encode(\n    x=alt.X(\"species:N\", title=\"Especie\"),\n    y=alt.Y(\"island:N\", title=\"Isla\"),\n    color=alt.Color(\n        \"count:Q\",\n        title=\"Frecuencia\",\n        scale=alt.Scale(scheme=\"blues\")\n    ),\n    tooltip=[\n        alt.Tooltip(\"island:N\", title=\"Isla\"),\n        alt.Tooltip(\"species:N\", title=\"Especie\"),\n        alt.Tooltip(\"count:Q\", title=\"Frecuencia\")\n    ]\n)\n\ntext = alt.Chart(\n    tabla_especies_isla.stack().reset_index(name=\"count\")\n).mark_text(baseline=\"middle\", fontSize=14).encode(\n    x=\"species:N\",\n    y=\"island:N\",\n    text=\"count:Q\",\n    color=alt.condition(\n        alt.datum.count &gt; 50,\n        alt.value(\"white\"),\n        alt.value(\"black\")\n    )\n)\n\n(heatmap + text).properties(\n    title=\"Frecuencia de especies por isla\",\n    width=400,\n    height=200\n)"
+  },
+  {
+    "objectID": "viz.html#versión-alternativa-en-proporciones-por-isla",
+    "href": "viz.html#versión-alternativa-en-proporciones-por-isla",
+    "title": "Revisión inicial del dataset",
+    "section": "Versión alternativa en proporciones por isla",
+    "text": "Versión alternativa en proporciones por isla\n\ntabla_prop = pd.crosstab(df_clean[\"island\"], df_clean[\"species\"], normalize=\"index\").round(3)\ntabla_prop\n\n\n\n\n\n\n\nspecies\nAdelie\nChinstrap\nGentoo\n\n\nisland\n\n\n\n\n\n\n\nBiscoe\n0.262\n0.000\n0.738\n\n\nDream\n0.452\n0.548\n0.000\n\n\nTorgersen\n1.000\n0.000\n0.000\n\n\n\n\n\n\n\n\nplt.figure(figsize=(8, 5))\nsns.heatmap(tabla_prop, annot=True, cmap=\"Greens\")\nplt.title(\"Proporción de especies dentro de cada isla\")\nplt.xlabel(\"Especie\")\nplt.ylabel(\"Isla\")\nplt.show()"
+  },
+  {
+    "objectID": "viz.html#análisis-e-interpretación-1",
+    "href": "viz.html#análisis-e-interpretación-1",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Análisis e interpretación",
+    "text": "Análisis e interpretación\nPara analizar diferencias entre machos y hembras, se eligió la variable cuantitativa culmen_length_mm, ya que representa una característica morfológica (longitud del pico)continua adecuada para comparar ambos grupos.\nA partir de la visualización y del resumen numérico, se observa que los machos tienden a presentar una mayor longitud del pico que las hembras. La media de los machos es 45.85 mm, mientras que la de las hembras es 42.10 mm. De igual manera, la mediana también es superior en machos (46.8 mm) frente a hembras (42.8 mm). Aunque existe cierto solapamiento entre ambas distribuciones, la diferencia general es clara, por lo que sí se identifican diferencias notables entre sexos en esta característica."
+  },
+  {
+    "objectID": "viz.html#enunciado-2",
+    "href": "viz.html#enunciado-2",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Enunciado",
+    "text": "Enunciado\n¿Existen diferencias notables entre machos y hembras en alguna característica cuantitativa?\nElige una variable cuantitativa adecuada, como culmen_length_mm, culmen_depth_mm, entre otras.\nJustifica el gráfico que usarías para comparar distribuciones entre dos categorías."
+  },
+  {
+    "objectID": "viz.html#elección-de-variable",
+    "href": "viz.html#elección-de-variable",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Elección de variable",
+    "text": "Elección de variable\nEn este análisis se utilizará la variable culmen_length_mm. Esta variable es cuantitativa continua y resulta apropiada para comparar si existen diferencias entre machos y hembras ya que hace referencia a una característica física (longitud del pico) que podría variar entre sexos. Al ser una medida morfológica, es común que presente diferencias sexuales en muchas especies, lo que la convierte en una candidata ideal para este tipo de comparación."
+  },
+  {
+    "objectID": "viz.html#justificación-del-gráfico-2",
+    "href": "viz.html#justificación-del-gráfico-2",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Justificación del gráfico",
+    "text": "Justificación del gráfico\nPara comparar distribuciones entre dos categorías, en este caso sex, el boxplot es una elección adecuada. Este gráfico permite contrastar medianas, rangos, dispersión general y posibles valores atípicos. Así, se compara la forma general de la distribución en cada grupo."
+  },
+  {
+    "objectID": "viz.html#preparación-de-datos-1",
+    "href": "viz.html#preparación-de-datos-1",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Preparación de datos",
+    "text": "Preparación de datos\n\np3 = df_clean.dropna(subset=[\"sex\", \"culmen_length_mm\"]).copy()\np3.head()\n\n\n\n\n\n\n\n\nspecies\nisland\nculmen_length_mm\nculmen_depth_mm\nflipper_length_mm\nbody_mass_g\nsex\n\n\n\n\n0\nAdelie\nTorgersen\n39.1\n18.7\n181.0\n3750.0\nMALE\n\n\n1\nAdelie\nTorgersen\n39.5\n17.4\n186.0\n3800.0\nFEMALE\n\n\n2\nAdelie\nTorgersen\n40.3\n18.0\n195.0\n3250.0\nFEMALE\n\n\n4\nAdelie\nTorgersen\n36.7\n19.3\n193.0\n3450.0\nFEMALE\n\n\n5\nAdelie\nTorgersen\n39.3\n20.6\n190.0\n3650.0\nMALE\n\n\n\n\n\n\n\nVerificar los valores únicos en la columna sex es importante para asegurarnos de que solo se comparan machos y hembras, excluyendo cualquier valor desconocido o no binario que pueda afectar la interpretación del gráfico.\n\nprint(p3[\"sex\"].unique())\np3 = p3[p3[\"sex\"].isin([\"MALE\", \"FEMALE\"])].copy()\n\n['MALE' 'FEMALE' '.']"
+  },
+  {
+    "objectID": "viz.html#visualización-principal-1",
+    "href": "viz.html#visualización-principal-1",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Visualización principal",
+    "text": "Visualización principal\n\nchart3 = alt.Chart(p3).mark_boxplot(size=60).encode(\n    x=alt.X(\n        \"sex:N\",\n        title=\"Sexo\",\n        axis=alt.Axis(labelAngle=0)\n    ),\n    y=alt.Y(\n        \"culmen_length_mm:Q\",\n        title=\"Longitud del pico (mm)\",\n        scale=alt.Scale(domain=[20, 70])\n    ),\n    color=alt.Color(\n        \"sex:N\",\n        scale=alt.Scale(\n            domain=[\"MALE\", \"FEMALE\"],\n            range=[\"#4C72B0\", \"#DD8452\"]  \n        ),\n        legend=None\n    )\n).properties(\n    width=350,\n    height=350,\n    title=alt.TitleParams(\n        \"Comparación de longitud del pico entre sexos\",\n        anchor=\"middle\",\n        fontSize=16\n    )\n).configure_view(\n    strokeWidth=0  \n).configure_axis(\n    labelFontSize=12,\n    titleFontSize=13\n)\n\nchart3"
+  },
+  {
+    "objectID": "viz.html#visualización-complementaria",
+    "href": "viz.html#visualización-complementaria",
+    "title": "Revisión inicial del dataset",
+    "section": "Visualización complementaria",
+    "text": "Visualización complementaria\n\nplt.figure(figsize=(7, 5))\nsns.violinplot(data=p3, x=\"sex\", y=\"culmen_length_mm\", inner=\"box\")\nplt.title(\"Distribución de la longitud del pico por sexo\")\nplt.xlabel(\"Sexo\")\nplt.ylabel(\"Longitud del pico (mm)\")\nplt.show()"
+  },
+  {
+    "objectID": "viz.html#resumen-numérico-de-apoyo-1",
+    "href": "viz.html#resumen-numérico-de-apoyo-1",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Resumen numérico de apoyo",
+    "text": "Resumen numérico de apoyo\n\np3.groupby(\"sex\")[\"culmen_length_mm\"].describe().round(2)\n\n\n\n\n\n\n\n\ncount\nmean\nstd\nmin\n25%\n50%\n75%\nmax\n\n\nsex\n\n\n\n\n\n\n\n\n\n\n\n\nFEMALE\n165.0\n42.10\n4.90\n32.1\n37.60\n42.8\n46.20\n58.0\n\n\nMALE\n168.0\n45.85\n5.37\n34.6\n40.98\n46.8\n50.32\n59.6"
+  },
+  {
+    "objectID": "viz.html#análisis-e-interpretación-2",
+    "href": "viz.html#análisis-e-interpretación-2",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Análisis e interpretación",
+    "text": "Análisis e interpretación\nEl gráfico sugiere si existen diferencias entre machos y hembras en la longitud del pico. Cuando una de las cajas aparece desplazada hacia valores superiores, ello indica que ese grupo tiende a presentar medidas mayores. Además, la altura de las cajas y la longitud de los bigotes permiten comparar la dispersión de ambos grupos.\nLa visualización complementaria con violín ayuda a observar la densidad de la distribución, lo que aporta una visión más detallada sobre la concentración de valores en cada sexo. En conjunto, estos gráficos permiten concluir si la variable elegida muestra diferencias notables entre machos y hembras y si esas diferencias son consistentes o si existe mucho solapamiento entre ambos grupos."
+  },
+  {
+    "objectID": "viz.html#resumen-numérico",
+    "href": "viz.html#resumen-numérico",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Resumen numérico",
+    "text": "Resumen numérico\n\np1.groupby([\"island\", \"species\"])[\"body_mass_g\"].describe().round(2)\n\n\n\n\n\n\n\n\n\ncount\nmean\nstd\nmin\n25%\n50%\n75%\nmax\n\n\nisland\nspecies\n\n\n\n\n\n\n\n\n\n\n\n\nBiscoe\nAdelie\n44.0\n3709.66\n487.73\n2850.0\n3387.5\n3750.0\n3975.00\n4775.0\n\n\nGentoo\n123.0\n5076.02\n504.12\n3950.0\n4700.0\n5000.0\n5500.00\n6300.0\n\n\nDream\nAdelie\n56.0\n3688.39\n455.15\n2900.0\n3387.5\n3575.0\n3981.25\n4650.0\n\n\nChinstrap\n68.0\n3733.09\n384.34\n2700.0\n3487.5\n3700.0\n3950.00\n4800.0\n\n\nTorgersen\nAdelie\n51.0\n3706.37\n445.11\n2900.0\n3337.5\n3700.0\n4000.00\n4700.0"
+  },
+  {
+    "objectID": "viz.html#análisis-interpretación-y-justificación-del-gráfico",
+    "href": "viz.html#análisis-interpretación-y-justificación-del-gráfico",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Análisis, interpretación y Justificación del gráfico",
+    "text": "Análisis, interpretación y Justificación del gráfico\nPara comparar la distribución de las variables cuantitativas entre grupos definidos por dos variables categóricas en nuestro caso, el gráfico más adecuado es el boxplot: que resume en una sola figura la mediana, rangos y valores atípicos, lo que permite comparar distribuciones en lugar de solo promedios.\nPara evitar sobrecargar un solo panel con todas las combinaciones especie–isla, se organizó el gráfico en tres facetas por especie y se codificó la isla mediante color. Esto mantiene cada panel limpio, elimina combinaciones vacías ya no todas las especies habitan todas las islas y hace inmediata la comparación entre islas dentro de cada especie.\nDel gráfico se observa que la masa corporal varía principalmente por especie, no por isla. Gentoo es considerablemente más pesada, con una mediana de 5 000 g frente a aprox. 3 700 g de Adelie y Chinstrap. Adelie, presente en las tres islas, muestra distribuciones casi idénticas entre ellas, lo que confirma que la ubicación geográfica tiene poco efecto en su masa. Chinstrap, exclusiva de Dream, se comporta de forma similar a Adelie aunque con mayor variabilidad en el extremo inferior, visible en el valor atípico cercano a 2 700 g."
+  },
+  {
+    "objectID": "viz.html#análisis-interpretación",
+    "href": "viz.html#análisis-interpretación",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Análisis, interpretación",
+    "text": "Análisis, interpretación\nPara evitar sobrecargar un solo panel con todas las combinaciones especie–isla, se organizó el gráfico en tres facetas por especie y se codificó la isla mediante color. Esto mantiene cada panel limpio, elimina combinaciones vacías ya no todas las especies habitan todas las islas y hace inmediata la comparación entre islas dentro de cada especie.\nDel gráfico se observa que la masa corporal varía principalmente por especie, no por isla. Gentoo es considerablemente más pesada, con una mediana de 5 000 g frente a aprox. 3 700 g de Adelie y Chinstrap. Adelie, presente en las tres islas, muestra distribuciones casi idénticas entre ellas, lo que confirma que la ubicación geográfica tiene poco efecto en su masa. Chinstrap, exclusiva de Dream, se comporta de forma similar a Adelie aunque con mayor variabilidad en el extremo inferior, visible en el valor atípico cercano a 2 700 g."
+  },
+  {
+    "objectID": "viz.html#resumen-numérico-1",
+    "href": "viz.html#resumen-numérico-1",
+    "title": "Análisis visual del dataset Penguins",
+    "section": "Resumen numérico",
+    "text": "Resumen numérico\n\np3.groupby(\"sex\")[\"culmen_length_mm\"].describe().round(2)\n\n\n\n\n\n\n\n\ncount\nmean\nstd\nmin\n25%\n50%\n75%\nmax\n\n\nsex\n\n\n\n\n\n\n\n\n\n\n\n\nFEMALE\n165.0\n42.10\n4.90\n32.1\n37.60\n42.8\n46.20\n58.0\n\n\nMALE\n168.0\n45.85\n5.37\n34.6\n40.98\n46.8\n50.32\n59.6"
+  }
+]

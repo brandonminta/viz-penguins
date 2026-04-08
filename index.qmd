@@ -1,0 +1,14 @@
+---
+title: "Inicio"
+format: 
+    html:
+        toc: false
+---
+
+# Análisis del dataset Penguins
+
+Este documento corresponde al **Trabajo en Clase N.º 2**, desarrollado por **Brandon Minta** y **Alexis Garzón**.
+
+El objetivo del proyecto es explorar patrones en el conjunto de datos de pingüinos.
+
+El análisis visual se presenta en la sección **Análisis visual**.
