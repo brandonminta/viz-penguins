@@ -55,7 +55,7 @@ Implementa tu elección y analiza visualmente qué patrones se observan.
 
 ## Justificación del gráfico
 
-Para comparar la distribución de las variables cuantitativas entre grupos definidos por dos variables categóricas en nuestro caso  (`species` e `island`), el gráfico más adecuado es el **boxplot**: que resume en una sola figura la mediana, rangos y valores atípicos, lo que permite comparar distribuciones en lugar de solo promedios.
+Para comparar la distribución de la variable cuantitativa entre grupos definidos por dos variables categóricas en nuestro caso  (`species` e `island`), el gráfico más adecuado es el **boxplot**: que resume en una sola figura la mediana, rangos y valores atípicos, lo que permite comparar distribuciones en lugar de solo promedios.
 
 ## Preparación de datos
 
@@ -89,7 +89,7 @@ p1.groupby(["island", "species"])["body_mass_g"].describe().round(2)
 
 ## Análisis, interpretación
 
-Para evitar sobrecargar un solo panel con todas las combinaciones especie–isla, se organizó el gráfico en **tres facetas por especie** y se codificó la isla mediante color. Esto mantiene cada panel limpio, elimina combinaciones vacías ya no todas las especies habitan todas las islas y hace inmediata la comparación entre islas dentro de cada especie.
+Para evitar sobrecargar un solo panel con todas las combinaciones especie–isla, se organizó el gráfico en **tres facetas por especie** y se codificó la isla mediante color. Esto mantiene cada panel limpio, elimina combinaciones vacías, ya que no todas las especies habitan todas las islas y hace inmediata la comparación entre islas dentro de cada especie.
 
 Del gráfico se observa que **la masa corporal varía principalmente por especie, no por isla**. Gentoo es considerablemente más pesada, con una mediana de 5 000 g frente a aprox. 3 700 g de Adelie y Chinstrap. Adelie, presente en las tres islas, muestra distribuciones casi idénticas entre ellas, lo que confirma que la ubicación geográfica tiene poco efecto en su masa. Chinstrap, exclusiva de Dream, se comporta de forma similar a Adelie aunque con mayor variabilidad en el extremo inferior, visible en el valor atípico cercano a 2 700 g.
 
@@ -248,7 +248,7 @@ p3.groupby("sex")["culmen_length_mm"].describe().round(2)
 
 ## Análisis e interpretación
 
-Para analizar diferencias entre machos y hembras, se eligió la variable cuantitativa culmen_length_mm, ya que representa una característica morfológica (longitud del pico)continua adecuada para comparar ambos grupos.
+Para analizar diferencias entre machos y hembras, se eligió la variable cuantitativa culmen_length_mm, ya que representa una característica morfológica (longitud del pico) continua adecuada para comparar ambos grupos.
 
 A partir de la visualización y del resumen numérico, se observa que los machos tienden a presentar una mayor longitud del pico que las hembras. La media de los machos es 45.85 mm, mientras que la de las hembras es 42.10 mm. De igual manera, la mediana también es superior en machos (46.8 mm) frente a hembras (42.8 mm). Aunque existe cierto solapamiento entre ambas distribuciones, la diferencia general es clara, por lo que sí se identifican diferencias notables entre sexos en esta característica. 
 
